@@ -17,7 +17,11 @@ def _get_client():
     if _client is None:
         _client = openai.OpenAI(base_url="https://api.inference.wandb.ai/v1",
                                 api_key=os.environ.get("WANDB_API_KEY"),
-                                project=os.environ.get("WANDB_PROJECT"))
+                                # W&B refuses inference billed to a PUBLIC project (403 "not available
+                                # for open projects"), and the Weave trace project is public — so bill
+                                # inference to a separate private project when one is configured.
+                                project=os.environ.get("WANDB_INFERENCE_PROJECT")
+                                or os.environ.get("WANDB_PROJECT"))
     return _client
 
 
