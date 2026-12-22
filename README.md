@@ -65,13 +65,13 @@ cp .env.example .env        # fill WANDB_API_KEY, WANDB_PROJECT, WANDB_INFERENCE
 ```
 WANDB_API_KEY=...                       # from https://wandb.ai/authorize
 WANDB_PROJECT=your-entity/fda-validator # entity/project; weave.init reads it (required)
-WANDB_INFERENCE_PROJECT=your-entity/fda-validator-inference  # private project inference is billed to
+WANDB_INFERENCE_PROJECT=your-entity/fda-validator-inference  # non-Open project inference is billed to
 ```
 
-> **Why two projects:** W&B Inference refuses to bill a **public** project (`403 Inference is not
-> available for open projects`). The trace project is public so anyone can open the audit trail, so
-> LLM calls are billed to a separate private project. If `WANDB_INFERENCE_PROJECT` is unset, it falls
-> back to `WANDB_PROJECT`, which works only while that project is private.
+> **Why two projects:** W&B Inference refuses to bill a project whose visibility is **Open**
+> (`403 Inference is not available for open projects`); **Public** (view-only) and Team projects work.
+> LLM calls are billed to a separate non-Open project so the trace project's visibility can't break
+> inference. If `WANDB_INFERENCE_PROJECT` is unset, it falls back to `WANDB_PROJECT`.
 
 > **Note:** install into a **project-local `.venv`**, not a shared conda env — this project needs
 > `langgraph>=1.2`, which can conflict with older langgraph pinned elsewhere.
@@ -118,6 +118,8 @@ run_analysis (drug, question)
      ├─ disagreement     → compute_confidence (deterministic)
      └─ synthesizer      → briefing
 ```
+
+![Weave trace of one run_analysis call: planner, two parallel researchers with their openFDA and ClinicalTrials.gov fetches, critic, with per-step cost and latency](docs/media/weave-trace.png)
 
 Every model call, FDA query, and the confidence computation is captured with inputs/outputs/latency —
 that tree *is* the compliance record.
