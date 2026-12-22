@@ -5,8 +5,9 @@ import src.agents.critic as critic_mod
 EMPTY_LABEL = {"nonclinical_toxicology": "", "clinical_pharmacology": "", "clinical_studies": "", "warnings": ""}
 
 
-def _patch(monkeypatch, *, reactions, applications, label):
+def _patch(monkeypatch, *, reactions, applications, label, trials=()):
     monkeypatch.setattr(critic_mod, "drug_label", lambda drug: label)
+    monkeypatch.setattr(critic_mod, "clinical_trials", lambda drug: {"drug": drug, "trials": list(trials)})
     monkeypatch.setattr(critic_mod, "adverse_events", lambda drug: {"top_reactions": reactions})
     monkeypatch.setattr(critic_mod, "recalls", lambda drug: {"recalls": []})
     monkeypatch.setattr(critic_mod, "approvals", lambda drug: {"applications": applications})
@@ -37,3 +38,21 @@ def test_counts_each_retrieved_record(monkeypatch):
     # The count matches the record items shown in the UI (everything after the 3-lens text).
     for c in out.values():
         assert c["independent_sources"] == len(c["evidence"]) - 1
+
+
+def test_investigational_drug_critic_retrieves_its_own_trials(monkeypatch):
+    # An investigational compound is absent from openFDA; ClinicalTrials.gov is the only record.
+    # The critic must query it itself, show the trials as sources, and give them to the LLM.
+    trials = [{"nct_id": "NCT03874897", "title": "CT041 in gastric cancer", "status": "COMPLETED",
+               "phase": "PHASE1", "url": "https://clinicaltrials.gov/study/NCT03874897"},
+              {"nct_id": "NCT04581473", "title": "CT041 phase 1b/2", "status": "RECRUITING",
+               "phase": "PHASE1, PHASE2", "url": "https://clinicaltrials.gov/study/NCT04581473"}]
+    _patch(monkeypatch, reactions=[], applications=[], label=EMPTY_LABEL, trials=trials)
+    prompts = []
+    monkeypatch.setattr(critic_mod, "call_claude",
+                        lambda system, user, **k: prompts.append(user) or {"text": "VERDICT: supports"})
+    out = _run("CT041")
+    for c in out.values():
+        assert c["independent_sources"] == 2
+        assert [e["source"] for e in c["evidence"][1:]] == ["ClinicalTrials.gov (API v2)"] * 2
+    assert all("NCT03874897" in p for p in prompts)
