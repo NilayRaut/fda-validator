@@ -57,7 +57,7 @@ comes entirely from the deterministic data fetchers above (not from the model's 
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt   # project-local venv
-cp .env.example .env        # fill WANDB_API_KEY and WANDB_PROJECT
+cp .env.example .env        # fill WANDB_API_KEY, WANDB_PROJECT, WANDB_INFERENCE_PROJECT
 .venv/bin/wandb login       # once
 ```
 
@@ -65,7 +65,13 @@ cp .env.example .env        # fill WANDB_API_KEY and WANDB_PROJECT
 ```
 WANDB_API_KEY=...                       # from https://wandb.ai/authorize
 WANDB_PROJECT=your-entity/fda-validator # entity/project; weave.init reads it (required)
+WANDB_INFERENCE_PROJECT=your-entity/fda-validator-inference  # private project inference is billed to
 ```
+
+> **Why two projects:** W&B Inference refuses to bill a **public** project (`403 Inference is not
+> available for open projects`). The trace project is public so anyone can open the audit trail, so
+> LLM calls are billed to a separate private project. If `WANDB_INFERENCE_PROJECT` is unset, it falls
+> back to `WANDB_PROJECT`, which works only while that project is private.
 
 > **Note:** install into a **project-local `.venv`**, not a shared conda env — this project needs
 > `langgraph>=1.2`, which can conflict with older langgraph pinned elsewhere.
@@ -91,6 +97,7 @@ The app is deployed at the link above. To deploy your own:
    ```toml
    WANDB_API_KEY = "your-key"
    WANDB_PROJECT = "your-entity/fda-validator"
+   WANDB_INFERENCE_PROJECT = "your-entity/fda-validator-inference"
    ```
    `app.py` bridges `st.secrets` → environment automatically, so no `.env` is needed in the cloud.
 3. Deploy → you get a public `*.streamlit.app` URL. Note: every visitor run spends your W&B Inference credits.

@@ -13,7 +13,7 @@ load_dotenv()
 # Streamlit Community Cloud injects secrets via st.secrets (there is no .env there) — bridge to env
 # so weave.init and the W&B Inference client (which read os.environ) work both locally and deployed.
 try:
-    for _k in ("WANDB_API_KEY", "WANDB_PROJECT"):
+    for _k in ("WANDB_API_KEY", "WANDB_PROJECT", "WANDB_INFERENCE_PROJECT"):
         if _k not in os.environ and _k in st.secrets:
             os.environ[_k] = st.secrets[_k]
 except Exception:
