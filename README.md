@@ -4,9 +4,11 @@ A regulatory copilot for drugs that **shows where its AI agents disagree and gro
 real FDA data** — so a professional sees which conclusions are solid, which are contested, and the
 evidence behind each, instead of one confident answer that might be wrong.
 
-**Live demo:** https://fda-validator-fv6rokqkrtsnfv962ynssa.streamlit.app/
+**Live demo:** https://fda-validator-fv6rokqkrtsnfv962ynssa.streamlit.app/ (free hosting: if it has been idle, click "Yes, get this app back up" and give it ~30 s)
 **🔭 Live audit trail (public):** https://wandb.ai/fdaregulations/fda-validator/weave — click any `run_analysis` row to expand the full agent tree (no login needed)
 **📄 Project report:** [`docs/REPORT.md`](docs/REPORT.md)
+
+![Demo: one click on Ozempic runs the pipeline (sped up); the critic contests one claim, shown as a red flag with MEDIUM computed confidence, its independent evidence, and a briefing that keeps the claim contested](docs/media/fda-demo.gif)
 
 You enter a drug name and a question. Two specialist research tracks run **in parallel**, each grounded
 in live public data. An **independent adversarial critic** then gathers its *own* evidence — it never
@@ -33,6 +35,8 @@ Most regulatory AI gives one polished, confident answer — dangerous in a domai
 *wrong* answer costs lives. This tool leads with **epistemic transparency**: it shows which conclusions
 are contested and backs every claim with real evidence, and it **refuses to fabricate** — for an
 investigational compound absent from the databases, it says so plainly rather than inventing citations.
+
+![A made-up drug name: no records found, 0/2 findings grounded, every claim flagged not grounded with LOW computed confidence](docs/media/fda-not-grounded.gif)
 
 ## How it grounds claims
 
