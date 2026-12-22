@@ -108,3 +108,15 @@ def test_deterministic_bounded_and_labelled():
         assert (s, lab) == compute_confidence(f, c)          # NFR-3
         assert 0.0 <= s <= 1.0 and lab in {"low", "medium", "high"}
     assert compute_confidence(finding(True), {}) == compute_confidence(finding(True), critic("silent", 0))
+
+
+def test_trials_only_investigational_drug_counts_as_grounded():
+    # An investigational drug has ClinicalTrials.gov records but nothing in openFDA. It is not
+    # an "unknown name", so it must earn grounding credit, not the no-records penalty.
+    f = {"fda_data": {"adverse_events": {"top_reactions": []}, "recalls": {"recalls": []},
+                      "clinical_trials": {"drug": "x", "trials": [{"nct_id": "NCT01"}]}},
+         "evidence": [{"source": "openFDA FAERS (drug/event)", "detail": "{}", "url": ""},
+                      {"source": "ClinicalTrials.gov", "detail": "NCT01", "url": ""}],
+         "conclusion": "A conclusion."}
+    assert score(f, critic("silent", 0)) > score(finding(records=False), critic("silent", 0))
+    assert label(f, critic("silent", 0)) != "low"
