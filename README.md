@@ -49,7 +49,7 @@ openFDA covers *marketed* products; **ClinicalTrials.gov** grounds *investigatio
 aren't in openFDA yet. If neither returns records for a name, the finding is explicitly flagged as **not
 grounded** (a deterministic disclaimer, so the model can't pass off training-memory citations as evidence).
 
-The **LLM backend is W&B Inference** (OpenAI-compatible, model `deepseek-ai/DeepSeek-V3.1`) — billed
+The **LLM backend is W&B Inference** (OpenAI-compatible, model `deepseek-ai/DeepSeek-V4.1-Flash`, overridable with `WANDB_INFERENCE_MODEL`) — billed
 against your `WANDB_API_KEY`, no separate Anthropic key. It has no built-in web search, so grounding
 comes entirely from the deterministic data fetchers above (not from the model's memory).
 
@@ -134,7 +134,7 @@ that tree *is* the compliance record.
 | Disagreement + confidence | `src/disagreement.py`, `src/confidence.py` | deterministic per-claim confidence ledger |
 | Synthesizer | `src/agents/synthesizer.py` | conflict-preserving briefing |
 | Data fetchers | `src/openfda.py`, `src/ctgov.py` | deterministic, fail-soft, Weave-traced |
-| LLM client | `src/llm.py` | W&B Inference (DeepSeek-V3.1), lazy-built |
+| LLM client | `src/llm.py` | W&B Inference (DeepSeek-V4.1-Flash), lazy-built |
 | Graph wiring | `src/graph.py` | LangGraph `Send` fan-out + `run_analysis` entry point |
 | UI | `app.py` | Streamlit: input → ledger → critic evidence → Weave link |
 
@@ -147,7 +147,7 @@ that tree *is* the compliance record.
 - **Never fabricate** — when no record is retrieved, the finding is flagged *not grounded* rather than
   presenting model-memory citations as evidence.
 - **Fail soft** — every external call returns a typed empty default on error; the graph never crashes.
-- **Model** is `deepseek-ai/DeepSeek-V3.1` via W&B Inference; `max_tokens` ≤ 1500; no web search.
+- **Model** is `deepseek-ai/DeepSeek-V4.1-Flash` via W&B Inference (W&B retired DeepSeek-V3.1 in Dec 2026; set `WANDB_INFERENCE_MODEL` to switch without a code change); `max_tokens` 4000 because its hidden reasoning counts against the budget; no web search.
 - **`src/llm.py` stays import-safe** — the client is built lazily, so a keyless clone can import it.
 
 ## Docs
