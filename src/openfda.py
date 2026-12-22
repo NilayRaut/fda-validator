@@ -52,7 +52,9 @@ def recalls(drug: str, limit: int = 5) -> dict:                  # Safety & Effi
 
 @weave.op
 def approvals(drug: str, limit: int = 5) -> dict:                # Precedent & Market + critic
-    res = _get("drugsfda", {"search": f'openfda.brand_name:"{drug}" openfda.generic_name:"{drug}"', "limit": limit})
+    # Some records (e.g. Ozempic) lack the openfda annotation block, so also match the product brand name.
+    res = _get("drugsfda", {"search": f'openfda.brand_name:"{drug}" openfda.generic_name:"{drug}" '
+                                      f'products.brand_name:"{drug}"', "limit": limit})
     apps = [{"application_number": x.get("application_number"), "sponsor": x.get("sponsor_name"),
              "products": [p.get("brand_name") for p in x.get("products", [])]} for x in res] if isinstance(res, list) else []
     out = {"drug": drug, "applications": apps, "source": "openFDA Drugs@FDA (drug/drugsfda)"}
