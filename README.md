@@ -84,6 +84,7 @@ WANDB_INFERENCE_PROJECT=your-entity/fda-validator-inference  # non-Open project 
 .venv/bin/python scripts/eval_weave.py    # Weave Evaluation: grounding / confidence / critic / honesty
 .venv/bin/python scripts/proof_of_life.py # gate: one W&B Inference call
 .venv/bin/python scripts/smoke_openfda.py # gate: real openFDA data (no LLM key needed)
+.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest tests  # unit tests (no network)
 ```
 
 Try a **marketed** drug (`Ozempic`), an **investigational** code (`CT041`), and a nonsense name to see
@@ -143,7 +144,10 @@ that tree *is* the compliance record.
 - **The critic searches independently** — never pass it a researcher's `evidence`/`fda_data`; it runs
   its own openFDA + label queries. This is the whole point.
 - **Confidence is computed, not generated** — `compute_confidence` is deterministic; never ask the LLM
-  for a confidence number. It credits grounding only when a real record was actually retrieved.
+  for a confidence number. Only records the system actually retrieved earn credit: evidence items
+  count only when backed by records, a critic "supports" verdict counts only when the critic
+  retrieved its own records, and a claim with no records anywhere is scored **low**. Doubt (a critic
+  contradiction, an LLM failure) always lowers confidence. Tests: `tests/test_confidence.py`.
 - **Never fabricate** — when no record is retrieved, the finding is flagged *not grounded* rather than
   presenting model-memory citations as evidence.
 - **Fail soft** — every external call returns a typed empty default on error; the graph never crashes.
