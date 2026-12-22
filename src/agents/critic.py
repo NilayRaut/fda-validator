@@ -98,15 +98,18 @@ def critic_node(state: dict) -> dict:
         except Exception as e:
             critique = f"[critic LLM unavailable: {e}]"
 
+        sources = _source_items(stance, fda, label)
         evidence = [{"source": "Critic 3-lens assessment (nonclinical / CMC / clinical)",
-                     "detail": critique, "url": ""}]
-        evidence += _source_items(stance, fda, label)
+                     "detail": critique, "url": ""}] + sources
 
         contradictions.append({
             "stance": stance,
             "claim": claim,
             "verdict": _parse_verdict(critique),
             "evidence": evidence,
+            # How many records the critic retrieved itself; compute_confidence only credits a
+            # "supports" verdict when this is > 0.
+            "independent_sources": len(sources),
         })
 
     return {"contradictions": contradictions}
