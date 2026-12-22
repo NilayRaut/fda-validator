@@ -119,6 +119,8 @@ run_analysis (drug, question)
      └─ synthesizer      → briefing
 ```
 
+![Weave trace of one run_analysis call: planner, two parallel researchers with their openFDA and ClinicalTrials.gov fetches, critic, with per-step cost and latency](docs/media/weave-trace.png)
+
 Every model call, FDA query, and the confidence computation is captured with inputs/outputs/latency —
 that tree *is* the compliance record.
 
